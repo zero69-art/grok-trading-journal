@@ -8,7 +8,8 @@ export async function GET() {
   if (!user) return NextResponse.json({error:'Unauthorized'},{status:401});
   const { data, error } = await supabase.from('broker_accounts').select('id,name,platform,server,metaapi_account_id,state,created_at,account_currency,configuration_url').order('created_at',{ascending:false});
   if (error) return NextResponse.json({error:error.message},{status:500});
-  return NextResponse.json({accounts:data||[]});
+  const accounts = await Promise.all((data||[]).map(async (account) => { try { const remote = await metaApiRequest('/users/current/accounts/'+account.metaapi_account_id); const updated = { ...account, state: remote.state || account.state, connection_status: remote.connectionStatus || 'UNKNOWN' }; if (updated.state !== account.state) await supabase.from('broker_accounts').update({state:updated.state}).eq('id',account.id); return updated; } catch { return account; } }));
+  return NextResponse.json({accounts});
 }
 export async function POST(request) {
   const supabase = await createClient(); const { data:{user} } = await supabase.auth.getUser();
