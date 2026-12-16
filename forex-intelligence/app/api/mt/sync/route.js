@@ -22,7 +22,7 @@ export async function POST(request) {
       if(!Array.isArray(deals)) throw new Error('Unexpected history response from MetaApi.');
       const closed = deals.filter(d=>['DEAL_ENTRY_OUT','DEAL_ENTRY_OUT_BY','DEAL_ENTRY_INOUT'].includes(d.entryType));
       if(closed.length){
-        const rows=closed.map(d=>({user_id:user.id,broker_account_id:account.id,metaapi_deal_id:String(d.id),position_id:String(d.positionId||''),date:d.time,symbol:d.symbol,direction:String(d.type||'').includes('SELL')?'Sell':'Buy',volume:Number(d.volume)||0,price:Number(d.price)||0,pnl:(Number(d.profit)||0)+(Number(d.commission)||0)+(Number(d.swap)||0),commission:Number(d.commission)||0,swap:Number(d.swap)||0,entry_type:d.entryType,source:'mt4_mt5',raw_data:d}));
+        const rows=closed.map(d=>({user_id:user.id,broker_account_id:account.id,metaapi_deal_id:String(d.id),position_id:String(d.positionId||''),date:d.time,symbol:d.symbol,direction:String(d.type||'').includes('SELL')?'Buy':'Sell',volume:Number(d.volume)||0,price:Number(d.price)||0,pnl:(Number(d.profit)||0)+(Number(d.commission)||0)+(Number(d.swap)||0),commission:Number(d.commission)||0,swap:Number(d.swap)||0,entry_type:d.entryType,source:'mt4_mt5',raw_data:d}));
         const {error}=await supabase.from('trades').upsert(rows,{onConflict:'broker_account_id,metaapi_deal_id'}); if(error) throw new Error(error.message); imported+=rows.length;
       }
       pages++; if(deals.length<1000) break; offset+=1000;
