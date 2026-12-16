@@ -6,7 +6,7 @@ const schema = z.object({ name:z.string().trim().min(2).max(60), platform:z.enum
 export async function GET() {
   const supabase = await createClient(); const { data:{user} } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({error:'Unauthorized'},{status:401});
-  const { data, error } = await supabase.from('broker_accounts').select('id,name,platform,server,metaapi_account_id,state,created_at,account_currency').order('created_at',{ascending:false});
+  const { data, error } = await supabase.from('broker_accounts').select('id,name,platform,server,metaapi_account_id,state,created_at,account_currency,configuration_url').order('created_at',{ascending:false});
   if (error) return NextResponse.json({error:error.message},{status:500});
   return NextResponse.json({accounts:data||[]});
 }
