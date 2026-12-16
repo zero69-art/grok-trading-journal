@@ -10,6 +10,7 @@ export async function middleware(request) {
   }});
   const { data: { user } } = await supabase.auth.getUser();
   const isAuth = request.nextUrl.pathname.startsWith('/login');
+  if (request.nextUrl.pathname.startsWith('/api/')) return response;
   if (!user && !isAuth && request.nextUrl.pathname !== '/auth/callback') return NextResponse.redirect(new URL('/login', request.url));
   if (user && isAuth) return NextResponse.redirect(new URL('/', request.url));
   return response;
