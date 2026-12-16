@@ -35,7 +35,8 @@ create table if not exists public.trades (
  raw_data jsonb,
  created_at timestamptz not null default now()
 );
-create unique index if not exists trades_broker_deal_unique on public.trades(broker_account_id,metaapi_deal_id) where metaapi_deal_id is not null;
+drop index if exists public.trades_broker_deal_unique;
+create unique index trades_broker_deal_unique on public.trades(broker_account_id,metaapi_deal_id);
 create index if not exists trades_user_date_idx on public.trades(user_id,date desc);
 create index if not exists trades_account_date_idx on public.trades(broker_account_id,date desc);
 alter table public.broker_accounts enable row level security;
